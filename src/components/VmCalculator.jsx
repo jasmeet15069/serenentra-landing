@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
-import { infrastructure, pricing } from '../content'
+import { infrastructure } from '../content'
+import useLivePricing from '../lib/useLivePricing'
 import { formatMoney } from '../lib/format'
 import { track } from '../lib/analytics'
 
@@ -10,13 +11,14 @@ import { track } from '../lib/analytics'
  */
 export default function VmCalculator() {
   const [rooms, setRooms] = useState(40)
+  const pricing = useLivePricing()
 
   const result = useMemo(() => {
     const tier = infrastructure.vmTiers.find((t) => rooms >= t.rooms[0] && rooms <= t.rooms[1]) ?? infrastructure.vmTiers.at(-1)
 
     // Map room count to a subscription tier price (placeholder figures).
     const subTier =
-      rooms <= 25 ? pricing.tiers[0] : rooms <= 100 ? pricing.tiers[1] : null
+      rooms <= 25 ? pricing.tiers.find((t) => t.key === 'starter') : rooms <= 100 ? pricing.tiers.find((t) => t.key === 'growth') : null
     const subMonthly = subTier?.priceMonthly ?? null // null => Enterprise = Contact Sales
     const subAnnual = subMonthly != null ? subMonthly * pricing.annualMultiplier : null
     const sub5yr = subAnnual != null ? subAnnual * 5 : null
@@ -27,7 +29,7 @@ export default function VmCalculator() {
     const perp5yr = base + base * alr * 5
 
     return { tier, subMonthly, sub5yr, perp5yr }
-  }, [rooms])
+  }, [rooms, pricing])
 
   return (
     <div className="card p-6 sm:p-8">

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { pricing } from '../content'
+import useLivePricing from '../lib/useLivePricing'
 import { formatMoney } from '../lib/format'
 import SectionHeading from './SectionHeading'
 import AnchorLink from './AnchorLink'
@@ -8,10 +8,11 @@ import Icon from './Icon'
 /**
  * Pricing tiers with Monthly/Annual toggle (PRD 5.11 / 7.3).
  * Annual bills for `annualMultiplier` months (e.g. 10 = "2 months free").
- * Prices are PLACEHOLDERS in ₹ (PRD 5.11 code-comment note).
+ * Prices, plans and the note come live from the Jaxvora admin panel (useLivePricing), with content.js as fallback.
  */
 export default function Pricing() {
   const [annual, setAnnual] = useState(true)
+  const pricing = useLivePricing()
 
   // Monthly-equivalent shown on cards; annual divides the 10-month total by 12.
   const monthlyEquiv = (priceMonthly) => {
@@ -39,7 +40,7 @@ export default function Pricing() {
           </button>
           <span className={`text-sm font-semibold ${annual ? 'text-espresso' : 'text-espresso/45'}`}>
             Annual
-            <span className="ml-2 rounded-full bg-clay-100 px-2 py-0.5 text-[11px] font-bold text-clay-700">{pricing.annualDiscountLabel}</span>
+            {pricing.annualDiscountLabel && <span className="ml-2 rounded-full bg-clay-100 px-2 py-0.5 text-[11px] font-bold text-clay-700">{pricing.annualDiscountLabel}</span>}
           </span>
         </div>
 
@@ -72,7 +73,7 @@ export default function Pricing() {
                     </p>
                   )}
                   <p className="mt-1 h-4 text-xs text-espresso/45">
-                    {price == null ? 'Custom pricing' : annual ? 'billed annually' : 'billed monthly'} · placeholder ₹
+                    {price == null ? 'Custom pricing' : annual ? 'billed annually' : 'billed monthly'}{pricing.note && /placeholder/i.test(pricing.note) ? ' · placeholder ₹' : ''}
                   </p>
                 </div>
 
@@ -98,9 +99,7 @@ export default function Pricing() {
           })}
         </div>
 
-        <p className="reveal mt-6 text-center text-xs text-espresso/40">
-          All prices are placeholders shown in ₹ (INR) and must be confirmed before launch.
-        </p>
+        {pricing.note && <p className="reveal mt-6 text-center text-xs text-espresso/40">{pricing.note}</p>}
       </div>
     </section>
   )

@@ -350,6 +350,7 @@ export const pricing = {
   subtitle: 'Hosting, updates and support are included in every subscription plan — no separate infrastructure bill.',
   annualDiscountLabel: '2 months free',
   annualMultiplier: 10, // pay for 10 months on annual billing
+  note: 'All prices are placeholders shown in ₹ (INR) and must be confirmed before launch.', // live copy: admin.jaxvora.online → Serenentra
   tiers: [
     {
       key: 'starter',

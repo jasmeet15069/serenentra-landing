@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
-import { infrastructure, config, pricing } from '../content'
+import { infrastructure, config, pricing as builtInPricing } from '../content'
+import useLivePricing from '../lib/useLivePricing'
 import { formatMoney } from '../lib/format'
 import SectionHeading from './SectionHeading'
 import Icon from './Icon'
@@ -16,8 +17,10 @@ const showPerpetual = config.licensingModel === 'both'
 
 /** Simple illustrative TCO bar chart: cumulative cost over 5 years. */
 function TcoChart() {
-  // Use a representative mid-size subscription (Growth) for the illustration.
-  const subAnnual = pricing.tiers[1].priceMonthly * pricing.annualMultiplier
+  const pricing = useLivePricing()
+  // Use a representative mid-size subscription (Growth) for the illustration (built-in price if Growth is "Contact Sales").
+  const growth = pricing.tiers.find((t) => t.key === 'growth')?.priceMonthly ?? builtInPricing.tiers[1].priceMonthly
+  const subAnnual = growth * pricing.annualMultiplier
   const base = infrastructure.tco.perpetualLicenseBase
   const alr = infrastructure.tco.alrAnnualRate
 
